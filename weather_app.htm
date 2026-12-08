@@ -33,103 +33,102 @@
     </div>
 
     <script>
-        let debounceTimer;
+        let debounceTimer
         async function getWeather(city) {
-            const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`);
-            const geoData = await geoRes.json();
-              if (!geoData.results || geoData.results.length === 0) {throw new Error(`City "${city}" not found.`);}
-            const { name, country, latitude, longitude } = geoData.results[0];
-            const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m` );
-            const weatherData = await weatherRes.json();
+            const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`)
+            const geoData = await geoRes.json()
+              if (!geoData.results || geoData.results.length === 0) {throw new Error(`City "${city}" not found.`)}
+            const { name, country, latitude, longitude } = geoData.results[0]
+            const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m` )
+            const weatherData = await weatherRes.json()
              return {
                 city: name,
                 country: country || '',
                 temp: weatherData.current.temperature_2m,
                 humidity: weatherData.current.relative_humidity_2m,
                 wind: weatherData.current.wind_speed_10m
-            };
+            }
         }
         function addFavorite(city) {
-            const favorites = JSON.parse(localStorage.getItem('weatherFavorites')) || [];
+            const favorites = JSON.parse(localStorage.getItem('weatherFavorites')) || []
             if (!favorites.includes(city)) {
-                favorites.push(city);
-                localStorage.setItem('weatherFavorites', JSON.stringify(favorites));
-                loadFavorites();
+                favorites.push(city)
+                localStorage.setItem('weatherFavorites', JSON.stringify(favorites))
+                loadFavorites()
             }
         }
         function loadFavorites() {
-            const favoritesList = document.getElementById('favoritesList');
-            const favorites = JSON.parse(localStorage.getItem('weatherFavorites')) || [];
+            const favoritesList = document.getElementById('favoritesList')
+            const favorites = JSON.parse(localStorage.getItem('weatherFavorites')) || []
 
             if (favorites.length === 0) {
-                favoritesList.innerHTML = '<p style="color: var(--text-secondary); font-size: 0.9rem;">No favorite cities yet.</p>';
-                return;
+                favoritesList.innerHTML = '<p style="color: var(--text-secondary); font-size: 0.9rem;">No favorite cities yet.</p>'
+                return
             }
 
             favoritesList.innerHTML = favorites
                 .map(city => `<button onclick="searchWeather('${city}')">${city}</button>`)
-                .join('');
+                .join('')
         }
         async function searchWeather(cityInput) {
-            const inputEl = document.getElementById('cityInput');
-            const city = (typeof cityInput === 'string' ? cityInput : inputEl.value).trim();
-            const weatherCard = document.getElementById('weatherCard');
-            const errorMsg = document.getElementById('errorMsg');
+            const inputEl = document.getElementById('cityInput')
+            const city = (typeof cityInput === 'string' ? cityInput : inputEl.value).trim()
+            const weatherCard = document.getElementById('weatherCard')
+            const errorMsg = document.getElementById('errorMsg')
 
-            if (!city) return;
+            if (!city) return
 
-            errorMsg.style.display = 'none';
-            weatherCard.style.display = 'block';
-            weatherCard.innerHTML = '<p>Loading weather...</p>';
+            errorMsg.style.display = 'none'
+            weatherCard.style.display = 'block'
+            weatherCard.innerHTML = '<p>Loading weather...</p>'
 
             try {
-                const data = await getWeather(city);
-                weatherCard.innerHTML = `
+                const data = await getWeather(city)
+                weatherCard.innerHTML = "
                     <h2>${data.city}${data.country ? ', ' + data.country : ''}</h2>
                     <div class="temp">${data.temp}°C</div>
                     <p>Humidity: ${data.humidity}%</p>
                     <p>Wind Speed: ${data.wind} km/h</p>
-                    <button onclick="addFavorite('${data.city}')">⭐ Add to Favorites</button>
-                `;
+                    <button onclick="addFavorite('${data.city}')">⭐ Add to Favorites</button> "
             } catch (error) {
                 weatherCard.style.display = 'none';
                 errorMsg.style.display = 'block';
-                errorMsg.textContent = error.message || 'Failed to fetch weather data.';
+                errorMsg.textContent = error.message || 'Failed to fetch weather data.'
             }
         }
         function debounceSearch() {
-            clearTimeout(debounceTimer);
+            clearTimeout(debounceTimer)
             debounceTimer = setTimeout(() => {
-                const city = document.getElementById('cityInput').value.trim();
+                const city = document.getElementById('cityInput').value.trim()
                 if (city.length >= 3) {
-                    searchWeather(city);
+                    searchWeather(city)
                 }
-            }, 500);
+            }, 500)
         }
         document.addEventListener('DOMContentLoaded', function () {
-            const searchBtn = document.getElementById('searchBtn');
-            const cityInput = document.getElementById('cityInput');
-            const themeBtn = document.getElementById('themeBtn');
+            const searchBtn = document.getElementById('searchBtn')
+            const cityInput = document.getElementById('cityInput')
+            const themeBtn = document.getElementById('themeBtn')
 
-            searchBtn.addEventListener('click', () => searchWeather());
+            searchBtn.addEventListener('click', () => searchWeather())
 
-            cityInput.addEventListener('input', debounceSearch);
+            cityInput.addEventListener('input', debounceSearch)
             cityInput.addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') searchWeather();
-            });
+                if (e.key === 'Enter') searchWeather()
+            })
 
             themeBtn.addEventListener('click', () => {
-                document.body.classList.toggle('dark');
+                document.body.classList.toggle('dark')
                 themeBtn.textContent = document.body.classList.contains('dark')
                     ? '☀️ Light'
-                    : '🌙 Dark';
-            });
+                    : '🌙 Dark'
+            })
 
-            loadFavorites();
+            loadFavorites()
         });
 
-        window.searchWeather = searchWeather;
-        window.addFavorite = addFavorite;
+        window.searchWeather = searchWeather
+        window.addFavorite = addFavorite
     </script>
 </body>
 </html>
